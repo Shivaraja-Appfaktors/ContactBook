@@ -1,0 +1,6 @@
+{
+  "route": "/contacts",
+  "capability": "Contact Management",
+  "flow": "read",
+  "markers": ["search-input", "group-sidebar", "contacts-page", "app-shell"]
+}
