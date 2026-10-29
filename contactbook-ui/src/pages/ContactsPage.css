@@ -1,0 +1,161 @@
+.contacts-layout {
+  display: flex;
+  gap: 1.5rem;
+  height: 100%;
+}
+
+.contacts-group-sidebar {
+  width: 180px;
+  min-width: 140px;
+  flex-shrink: 0;
+}
+
+.sidebar-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #666;
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.sidebar-loading,
+.groups-empty {
+  font-size: 0.875rem;
+  color: #666;
+  margin: 0.25rem 0;
+}
+
+.sidebar-error {
+  font-size: 0.875rem;
+  color: #c0392b;
+  margin: 0.25rem 0;
+}
+
+.group-filter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.group-filter-list li {
+  margin-bottom: 2px;
+}
+
+.group-filter-btn {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #444;
+  font-family: inherit;
+}
+
+.group-filter-btn:hover {
+  background: #ececec;
+  color: #1a73e8;
+}
+
+.group-filter-btn.active {
+  background: #e8f0fe;
+  color: #1a73e8;
+  font-weight: 600;
+}
+
+.contacts-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.contacts-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.contacts-search-input {
+  flex: 1;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.contacts-search-input:focus {
+  outline: 2px solid #4a90e2;
+  outline-offset: 1px;
+}
+
+.contacts-sort-select {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  background: #fff;
+  font-family: inherit;
+}
+
+.contacts-loading,
+.contacts-empty {
+  font-size: 0.9rem;
+  color: #666;
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.contacts-error {
+  font-size: 0.9rem;
+  color: #c0392b;
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.contacts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.contact-row {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.contact-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+}
+
+.contact-link:hover {
+  background: #f5f5f5;
+}
+
+.contact-name {
+  font-weight: 500;
+  color: #1a1a2e;
+}
+
+.contact-details {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: #666;
+}

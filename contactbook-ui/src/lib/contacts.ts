@@ -35,3 +35,18 @@ export function updateContact(id: string, payload: ContactPayload): Promise<Cont
 export function deleteContact(id: string): Promise<void> {
   return apiRequest<void>(`/contacts/${id}`, { method: 'DELETE' });
 }
+
+export interface ContactSearchParams {
+  query?: string;
+  groupId?: string;
+  sort?: string;
+}
+
+export function searchContacts(params: ContactSearchParams = {}): Promise<Contact[]> {
+  const qs = new URLSearchParams();
+  if (params.query) qs.set('query', params.query);
+  if (params.groupId) qs.set('groupId', params.groupId);
+  if (params.sort) qs.set('sort', params.sort);
+  const search = qs.toString();
+  return apiRequest<Contact[]>(`/contacts${search ? `?${search}` : ''}`);
+}
