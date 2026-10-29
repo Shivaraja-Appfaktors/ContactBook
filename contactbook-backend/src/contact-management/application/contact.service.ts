@@ -61,6 +61,23 @@ export class ContactService {
     this.logger.log(`Contact deleted: ${id}`, 'ContactService');
   }
 
+  async addTag(contactId: string, tag: string): Promise<ContactResponseDto> {
+    const contact = await this.contactRepository.findById(contactId);
+    if (!contact) throw new NotFoundException(`Contact ${contactId} not found`);
+    const updated = contact.update({ tags: [...contact.tags, tag] });
+    await this.contactRepository.save(updated);
+    this.logger.log(`Tag "${tag}" added to contact ${contactId}`, 'ContactService');
+    return this.toDto(updated);
+  }
+
+  async removeTag(contactId: string, tag: string): Promise<void> {
+    const contact = await this.contactRepository.findById(contactId);
+    if (!contact) throw new NotFoundException(`Contact ${contactId} not found`);
+    const updated = contact.update({ tags: contact.tags.filter((t) => t !== tag) });
+    await this.contactRepository.save(updated);
+    this.logger.log(`Tag "${tag}" removed from contact ${contactId}`, 'ContactService');
+  }
+
   async searchContacts(dto: SearchContactsDto): Promise<ContactResponseDto[]> {
     const contacts = await this.contactRepository.search({
       query: dto.query,
