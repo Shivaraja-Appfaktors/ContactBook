@@ -1,0 +1,16 @@
+{
+  "route": "/contacts",
+  "capability": "Contact Search",
+  "flow": "read",
+  "markers": [
+    "contacts-page",
+    "contacts-search",
+    "contacts-sort",
+    "contacts-group-sidebar",
+    "group-filter-list",
+    "group-filter-all",
+    "contacts-list",
+    "contacts-empty",
+    "contacts-error"
+  ]
+}

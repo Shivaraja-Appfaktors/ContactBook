@@ -14,7 +14,10 @@ export default defineConfig({
         'src/pages/ContactCreatePage.tsx',
         'src/pages/ContactDetailPage.tsx',
         'src/pages/ContactEditPage.tsx',
+        'src/pages/ContactsPage.tsx',
         'src/lib/contacts.ts',
+        'src/lib/groups.ts',
+        'src/hooks/useDebounce.ts',
       ],
       exclude: ['**/*.test.*', '**/*.config.*'],
       thresholds: {
