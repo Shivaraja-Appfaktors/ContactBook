@@ -15,6 +15,7 @@ export default defineConfig({
         'src/pages/ContactDetailPage.tsx',
         'src/pages/ContactEditPage.tsx',
         'src/pages/ContactsPage.tsx',
+        'src/pages/GroupsPage.tsx',
         'src/lib/contacts.ts',
         'src/lib/groups.ts',
         'src/hooks/useDebounce.ts',

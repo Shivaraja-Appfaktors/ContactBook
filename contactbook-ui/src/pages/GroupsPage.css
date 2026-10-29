@@ -1,0 +1,88 @@
+.groups-create-section {
+  margin-bottom: 2rem;
+}
+
+.groups-create-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  max-width: 560px;
+}
+
+.groups-create-form .form-field {
+  flex: 1;
+  min-width: 200px;
+  margin-bottom: 0;
+}
+
+.groups-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 560px;
+}
+
+.group-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  background: #fff;
+}
+
+.group-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.group-name {
+  flex: 1;
+  font-size: 0.95rem;
+  color: #333;
+  font-weight: 500;
+}
+
+.group-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.group-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.group-edit-form input {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  color: #333;
+  background: #fff;
+  max-width: 360px;
+}
+
+.group-edit-form input:focus {
+  outline: 2px solid #4a90e2;
+  outline-offset: 1px;
+  border-color: #4a90e2;
+}
+
+.group-edit-form input[aria-invalid='true'] {
+  border-color: #d93025;
+}
+
+.group-edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.groups-empty {
+  color: #888;
+  font-size: 0.9rem;
+  padding: 1rem 0;
+}

@@ -50,3 +50,24 @@ export function searchContacts(params: ContactSearchParams = {}): Promise<Contac
   const search = qs.toString();
   return apiRequest<Contact[]>(`/contacts${search ? `?${search}` : ''}`);
 }
+
+export function assignGroup(contactId: string, groupId: string): Promise<void> {
+  return apiRequest<void>(`/contacts/${contactId}/groups/${groupId}`, { method: 'PUT' });
+}
+
+export function removeGroup(contactId: string, groupId: string): Promise<void> {
+  return apiRequest<void>(`/contacts/${contactId}/groups/${groupId}`, { method: 'DELETE' });
+}
+
+export function addTag(contactId: string, tag: string): Promise<void> {
+  return apiRequest<void>(`/contacts/${contactId}/tags`, {
+    method: 'POST',
+    body: JSON.stringify({ tag }),
+  });
+}
+
+export function removeTag(contactId: string, tag: string): Promise<void> {
+  return apiRequest<void>(`/contacts/${contactId}/tags/${encodeURIComponent(tag)}`, {
+    method: 'DELETE',
+  });
+}
