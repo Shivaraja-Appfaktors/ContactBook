@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { ContactRepository } from '../infrastructure/contact.repository';
 import { ContactAggregate } from '../domain/contact.aggregate';
 import { CreateContactDto } from '../api/dto/create-contact.dto';
 import { UpdateContactDto } from '../api/dto/update-contact.dto';
 import { ContactResponseDto } from '../api/dto/contact-response.dto';
+import { SearchContactsDto } from '../api/dto/search-contacts.dto';
 import { AppLogger } from '../../common/logger/app-logger.service';
 
 @Injectable()
@@ -58,6 +59,24 @@ export class ContactService {
 
     await this.contactRepository.delete(id);
     this.logger.log(`Contact deleted: ${id}`, 'ContactService');
+  }
+
+  async searchContacts(dto: SearchContactsDto): Promise<ContactResponseDto[]> {
+    const contacts = await this.contactRepository.search({
+      query: dto.query,
+      groupId: dto.groupId,
+      sort: dto.sort,
+    });
+
+    if (contacts === null) {
+      throw new BadRequestException('groupIdValidWhenProvided');
+    }
+
+    this.logger.log(
+      `Contact search: query="${dto.query ?? ''}" groupId="${dto.groupId ?? ''}" sort="${dto.sort ?? 'name'}" → ${contacts.length} result(s)`,
+      'ContactService',
+    );
+    return contacts.map((c) => this.toDto(c));
   }
 
   private toDto(contact: ContactAggregate): ContactResponseDto {

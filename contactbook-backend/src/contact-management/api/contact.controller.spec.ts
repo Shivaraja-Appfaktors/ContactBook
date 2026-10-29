@@ -25,6 +25,7 @@ describe('ContactController', () => {
       getContactById: jest.fn().mockResolvedValue(mockContact),
       updateContact: jest.fn().mockResolvedValue({ ...mockContact, name: 'Updated' }),
       deleteContact: jest.fn().mockResolvedValue(undefined),
+      searchContacts: jest.fn().mockResolvedValue([mockContact]),
     };
 
     const module = await Test.createTestingModule({
@@ -59,5 +60,20 @@ describe('ContactController', () => {
   it('deleteContact delegates to service', async () => {
     await controller.deleteContact('uuid-1');
     expect(service.deleteContact).toHaveBeenCalledWith('uuid-1');
+  });
+
+  it('searchContacts delegates to service and returns results', async () => {
+    const dto = { query: 'alice', sort: 'name' as const };
+    const result = await controller.searchContacts(dto);
+    expect(service.searchContacts).toHaveBeenCalledWith(dto);
+    expect(result.length).toBe(1);
+    expect(result[0].name).toBe('Alice');
+  });
+
+  it('searchContacts passes empty dto when no params provided', async () => {
+    const dto = {};
+    const result = await controller.searchContacts(dto);
+    expect(service.searchContacts).toHaveBeenCalledWith(dto);
+    expect(Array.isArray(result)).toBe(true);
   });
 });

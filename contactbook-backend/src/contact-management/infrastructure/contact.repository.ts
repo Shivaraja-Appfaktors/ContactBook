@@ -1,6 +1,7 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 import { ContactAggregate } from '../domain/contact.aggregate';
+import { SortField } from '../api/dto/search-contacts.dto';
 
 interface ContactRow {
   id: string;
@@ -16,13 +17,26 @@ interface Pool {
   query(sql: string, params?: unknown[]): Promise<{ rows: unknown[]; rowCount: number }>;
 }
 
-// In-memory store used when MOCK_INFRA=1
+// Column names are hardcoded constants — user input is never interpolated into SQL
+const SORT_COL_MAP: Record<SortField, string> = {
+  name: 'c.name',
+  email: 'c.email',
+  phone: 'c.phone',
+};
+
+// In-memory stores used when MOCK_INFRA=1
 const mockStore = new Map<string, ContactRow>();
 const mockTagStore = new Map<string, string[]>();
+const mockGroupStore = new Map<string, Set<string>>(); // groupId → Set<contactId>
 
 function clearMockStore(): void {
   mockStore.clear();
   mockTagStore.clear();
+  mockGroupStore.clear();
+}
+
+function addMockGroup(groupId: string, contactIds: string[]): void {
+  mockGroupStore.set(groupId, new Set(contactIds));
 }
 
 @Injectable()
@@ -147,9 +161,132 @@ export class ContactRepository {
     }
   }
 
+  /**
+   * Returns null when groupId is provided but the group does not exist.
+   * Returns an empty array when no contacts match.
+   */
+  async search(params: {
+    query?: string;
+    groupId?: string;
+    sort?: SortField;
+  }): Promise<ContactAggregate[] | null> {
+    if (this.isMock) {
+      return this.mockSearch(params);
+    }
+    return this.pgSearch(params);
+  }
+
+  private mockSearch(params: {
+    query?: string;
+    groupId?: string;
+    sort?: SortField;
+  }): ContactAggregate[] | null {
+    const { query, groupId, sort } = params;
+
+    if (groupId !== undefined && !mockGroupStore.has(groupId)) {
+      return null;
+    }
+
+    let contacts: ContactAggregate[] = Array.from(mockStore.values()).map((row) => {
+      const tags = mockTagStore.get(row.id) ?? [];
+      return ContactAggregate.reconstruct({
+        id: row.id,
+        name: row.name,
+        email: row.email ?? undefined,
+        phone: row.phone ?? undefined,
+        address: row.address ?? undefined,
+        tags,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+      });
+    });
+
+    if (groupId !== undefined) {
+      const members = mockGroupStore.get(groupId)!;
+      contacts = contacts.filter((c) => members.has(c.id));
+    }
+
+    if (query) {
+      const lq = query.toLowerCase();
+      contacts = contacts.filter(
+        (c) =>
+          c.name.toLowerCase().includes(lq) ||
+          (c.email?.toLowerCase().includes(lq) ?? false) ||
+          (c.phone?.toLowerCase().includes(lq) ?? false),
+      );
+    }
+
+    const sortField: SortField = sort ?? 'name';
+    contacts.sort((a, b) => {
+      const av = (a[sortField] as string | undefined) ?? '';
+      const bv = (b[sortField] as string | undefined) ?? '';
+      return av.localeCompare(bv);
+    });
+
+    return contacts;
+  }
+
+  private async pgSearch(params: {
+    query?: string;
+    groupId?: string;
+    sort?: SortField;
+  }): Promise<ContactAggregate[] | null> {
+    const { query, groupId, sort } = params;
+    const sqlParams: unknown[] = [];
+
+    // Verify group existence — fail fast before the main query
+    if (groupId !== undefined) {
+      const gResult = await this.pool.query(
+        `SELECT 1 FROM contact_groups WHERE id = $1`,
+        [groupId],
+      );
+      if (gResult.rowCount === 0) return null;
+    }
+
+    let sql = `SELECT DISTINCT c.id, c.name, c.email, c.phone, c.address, c.created_at, c.updated_at FROM contacts c`;
+
+    if (groupId !== undefined) {
+      sqlParams.push(groupId);
+      sql += ` JOIN contact_group_memberships cgm ON cgm.contact_id = c.id AND cgm.group_id = $${sqlParams.length}`;
+    }
+
+    if (query) {
+      sqlParams.push(`%${query}%`);
+      const p = sqlParams.length;
+      sql += ` WHERE (c.name ILIKE $${p} OR c.email ILIKE $${p} OR c.phone ILIKE $${p})`;
+    }
+
+    // Sort column is chosen from a hardcoded map — user input is never written into the SQL string
+    const orderCol = SORT_COL_MAP[sort ?? 'name'] ?? 'c.name';
+    sql += ` ORDER BY ${orderCol} NULLS LAST`;
+
+    const result = await this.pool.query(sql, sqlParams);
+    const contacts: ContactAggregate[] = [];
+    for (const row of result.rows as ContactRow[]) {
+      const tagsResult = await this.pool.query(
+        `SELECT tag FROM contact_tags WHERE contact_id = $1`,
+        [row.id],
+      );
+      const tags = (tagsResult.rows as { tag: string }[]).map((r) => r.tag);
+      contacts.push(
+        ContactAggregate.reconstruct({
+          id: row.id,
+          name: row.name,
+          email: row.email ?? undefined,
+          phone: row.phone ?? undefined,
+          address: row.address ?? undefined,
+          tags,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        }),
+      );
+    }
+    return contacts;
+  }
+
   generateId(): string {
     return uuidv4();
   }
 }
 
-export { clearMockStore };
+export { clearMockStore, addMockGroup };
