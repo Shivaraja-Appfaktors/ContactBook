@@ -1,6 +1,75 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ContactRepository } from '../infrastructure/contact.repository';
+import { ContactAggregate } from '../domain/contact.aggregate';
+import { CreateContactDto } from '../api/dto/create-contact.dto';
+import { UpdateContactDto } from '../api/dto/update-contact.dto';
+import { ContactResponseDto } from '../api/dto/contact-response.dto';
+import { AppLogger } from '../../common/logger/app-logger.service';
 
 @Injectable()
 export class ContactService {
-  // Application service placeholder — feature implementations are requirement-level work
+  constructor(
+    private readonly contactRepository: ContactRepository,
+    private readonly logger: AppLogger,
+  ) {}
+
+  async createContact(dto: CreateContactDto): Promise<ContactResponseDto> {
+    const id = this.contactRepository.generateId();
+    const contact = ContactAggregate.create({
+      id,
+      name: dto.name.trim(),
+      email: dto.email,
+      phone: dto.phone,
+      address: dto.address,
+      tags: dto.tags ?? [],
+    });
+
+    await this.contactRepository.save(contact);
+    this.logger.log(`Contact created: ${id}`, 'ContactService');
+    return this.toDto(contact);
+  }
+
+  async getContactById(id: string): Promise<ContactResponseDto> {
+    const contact = await this.contactRepository.findById(id);
+    if (!contact) throw new NotFoundException(`Contact ${id} not found`);
+    return this.toDto(contact);
+  }
+
+  async updateContact(id: string, dto: UpdateContactDto): Promise<ContactResponseDto> {
+    const existing = await this.contactRepository.findById(id);
+    if (!existing) throw new NotFoundException(`Contact ${id} not found`);
+
+    const updated = existing.update({
+      name: dto.name !== undefined ? dto.name.trim() : undefined,
+      email: dto.email,
+      phone: dto.phone,
+      address: dto.address,
+      tags: dto.tags,
+    });
+
+    await this.contactRepository.save(updated);
+    this.logger.log(`Contact updated: ${id}`, 'ContactService');
+    return this.toDto(updated);
+  }
+
+  async deleteContact(id: string): Promise<void> {
+    const existing = await this.contactRepository.findById(id);
+    if (!existing) throw new NotFoundException(`Contact ${id} not found`);
+
+    await this.contactRepository.delete(id);
+    this.logger.log(`Contact deleted: ${id}`, 'ContactService');
+  }
+
+  private toDto(contact: ContactAggregate): ContactResponseDto {
+    return {
+      id: contact.id,
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone,
+      address: contact.address,
+      tags: contact.tags,
+      createdAt: contact.createdAt.toISOString(),
+      updatedAt: contact.updatedAt.toISOString(),
+    };
+  }
 }
