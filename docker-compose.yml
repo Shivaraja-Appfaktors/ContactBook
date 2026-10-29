@@ -5,7 +5,7 @@ services:
     ports:
       - "6482:6482"
     environment:
-      API_PROXY_TARGET: http://contactbook-backend:7137
+      API_BASE_URL: http://contactbook-backend:7137
     depends_on:
       contactbook-backend:
         condition: service_started
