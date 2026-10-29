@@ -37,7 +37,9 @@ export async function apiRequest<T>(
   }
   const res = await fetch(`${baseUrl}${path}`, { ...options, headers });
   if (!res.ok) {
-    throw new Error(`API error ${res.status}: ${res.statusText}`);
+    const err = new Error(`API error ${res.status}: ${res.statusText}`) as Error & { status: number };
+    err.status = res.status;
+    throw err;
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;

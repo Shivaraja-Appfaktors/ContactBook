@@ -1,0 +1,16 @@
+{
+  "route": "/contacts/new",
+  "capability": "Contact Records",
+  "flow": "create",
+  "markers": [
+    "contact-create-page",
+    "name-input",
+    "email-input",
+    "phone-input",
+    "submit-btn",
+    "contact-detail-page",
+    "contact-edit-page",
+    "edit-link",
+    "delete-btn"
+  ]
+}
