@@ -1,0 +1,2 @@
+-- V1: Baseline — empty schema, no domain tables.
+-- Requirement-level migrations build on top of this baseline.
