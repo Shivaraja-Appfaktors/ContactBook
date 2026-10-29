@@ -1,0 +1,5 @@
+[sqlfluff]
+dialect = postgres
+# RF04: name is a type name in PostgreSQL, not a reserved keyword — disable false positive
+# RF06: PostgreSQL allows quoting any identifier; quoting keywords is a valid choice
+exclude_rules = RF04, RF06

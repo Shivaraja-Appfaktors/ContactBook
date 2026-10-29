@@ -64,10 +64,7 @@
       "!**/node_modules/**",
       "!**/main.ts",
       "!**/*.module.ts",
-      "!**/contact-management/domain/**",
-      "!**/contact-management/application/**",
-      "!**/contact-management/api/**",
-      "!**/contact-management/infrastructure/**"
+      "!**/contact-management/domain/contact.entity.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
