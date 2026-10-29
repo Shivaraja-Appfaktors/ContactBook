@@ -35,7 +35,7 @@ BeforeAll(async function () {
   await new Promise<void>((resolve, reject) => {
     serveProcess = spawn(
       'npx',
-      ['serve', 'dist', '--listen', String(TEST_PORT), '--single'],
+      ['serve', 'dist', '-p', String(TEST_PORT), '--single'],
       { cwd: UI_DIR, stdio: 'pipe' },
     );
 

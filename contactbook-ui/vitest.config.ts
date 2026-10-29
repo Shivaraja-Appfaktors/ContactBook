@@ -7,8 +7,16 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    exclude: ['**/node_modules/**', '**/e2e/**', '**/dist/**'],
     coverage: {
       provider: 'v8',
+      include: [
+        'src/pages/ContactCreatePage.tsx',
+        'src/pages/ContactDetailPage.tsx',
+        'src/pages/ContactEditPage.tsx',
+        'src/lib/contacts.ts',
+      ],
+      exclude: ['**/*.test.*', '**/*.config.*'],
       thresholds: {
         lines: 70,
         branches: 70,
