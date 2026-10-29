@@ -39,6 +39,34 @@ function addMockGroup(groupId: string, contactIds: string[]): void {
   mockGroupStore.set(groupId, new Set(contactIds));
 }
 
+function mockRegisterGroup(groupId: string): void {
+  if (!mockGroupStore.has(groupId)) {
+    mockGroupStore.set(groupId, new Set<string>());
+  }
+}
+
+function mockUnregisterGroup(groupId: string): void {
+  mockGroupStore.delete(groupId);
+}
+
+function mockAssignToGroup(contactId: string, groupId: string): void {
+  const members = mockGroupStore.get(groupId);
+  if (members) members.add(contactId);
+}
+
+function mockRemoveFromGroup(contactId: string, groupId: string): void {
+  const members = mockGroupStore.get(groupId);
+  if (members) members.delete(contactId);
+}
+
+function mockIsGroupMember(contactId: string, groupId: string): boolean {
+  return mockGroupStore.get(groupId)?.has(contactId) ?? false;
+}
+
+function mockGroupExistsInStore(groupId: string): boolean {
+  return mockGroupStore.has(groupId);
+}
+
 @Injectable()
 export class ContactRepository {
   private readonly isMock: boolean;
@@ -289,4 +317,13 @@ export class ContactRepository {
   }
 }
 
-export { clearMockStore, addMockGroup };
+export {
+  clearMockStore,
+  addMockGroup,
+  mockRegisterGroup,
+  mockUnregisterGroup,
+  mockAssignToGroup,
+  mockRemoveFromGroup,
+  mockIsGroupMember,
+  mockGroupExistsInStore,
+};

@@ -103,6 +103,56 @@ describe('ContactService', () => {
     });
   });
 
+  describe('addTag', () => {
+    it('adds tag to contact and returns updated contact', async () => {
+      const contact = makeContact({ tags: [] });
+      const repo = makeRepo({ findById: jest.fn().mockResolvedValue(contact) });
+      const service = new ContactService(repo, makeLogger());
+      const result = await service.addTag('uuid-1', 'vip');
+      expect(result.tags).toContain('vip');
+      expect(repo.save).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores duplicate tag (deduplication in aggregate)', async () => {
+      const contact = makeContact({ tags: ['vip'] });
+      const repo = makeRepo({ findById: jest.fn().mockResolvedValue(contact) });
+      const service = new ContactService(repo, makeLogger());
+      const result = await service.addTag('uuid-1', 'vip');
+      expect(result.tags.filter((t) => t === 'vip').length).toBe(1);
+    });
+
+    it('throws NotFoundException when contact not found', async () => {
+      const repo = makeRepo({ findById: jest.fn().mockResolvedValue(null) });
+      const service = new ContactService(repo, makeLogger());
+      await expect(service.addTag('missing', 'vip')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('removeTag', () => {
+    it('removes tag from contact', async () => {
+      const contact = makeContact({ tags: ['vip', 'friend'] });
+      const repo = makeRepo({ findById: jest.fn().mockResolvedValue(contact) });
+      const service = new ContactService(repo, makeLogger());
+      await service.removeTag('uuid-1', 'vip');
+      expect(repo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ tags: expect.not.arrayContaining(['vip']) }),
+      );
+    });
+
+    it('is idempotent when tag does not exist', async () => {
+      const contact = makeContact({ tags: ['friend'] });
+      const repo = makeRepo({ findById: jest.fn().mockResolvedValue(contact) });
+      const service = new ContactService(repo, makeLogger());
+      await expect(service.removeTag('uuid-1', 'nonexistent')).resolves.toBeUndefined();
+    });
+
+    it('throws NotFoundException when contact not found', async () => {
+      const repo = makeRepo({ findById: jest.fn().mockResolvedValue(null) });
+      const service = new ContactService(repo, makeLogger());
+      await expect(service.removeTag('missing', 'vip')).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('searchContacts', () => {
     it('returns mapped DTOs from repository results', async () => {
       const contact = makeContact();
